@@ -1,2 +1,41 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# env files
+.env*
+!.env.example
+*.local
+
+# secrets
+*.pem
+
+# logs
+*.log
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# OS and editors
 .DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# local notes, not versioned
 docs/
