@@ -1,0 +1,9 @@
+# Protections contre les paquets piégés (doc : https://pnpm.io/settings)
+# Une version doit être publiée depuis au moins 7 jours (10 080 minutes) pour être installée.
+minimumReleaseAge: 10080
+# Refuse une version dont le niveau de confiance (provenance) baisse par rapport aux précédentes.
+trustPolicy: no-downgrade
+# Scripts d'installation : refusés sauf autorisation explicite.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
