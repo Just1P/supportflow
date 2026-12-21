@@ -39,3 +39,5 @@ next-env.d.ts
 
 # local notes, not versioned
 docs/
+
+/src/generated/prisma

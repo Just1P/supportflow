@@ -1,0 +1,136 @@
+// Schéma de la base SupportFlow, traduit de docs/schema.dbml.
+// Ajoutés à la main dans la migration (Prisma ne sait pas les écrire) :
+// index GIN sur audit_logs.details et contraintes CHECK.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  TECH
+  ADMIN
+
+  @@map("role")
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+
+  @@map("ticket_priority")
+}
+
+enum Status {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+
+  @@map("ticket_status")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  firstName    String   @map("first_name") @db.VarChar(100)
+  lastName     String   @map("last_name") @db.VarChar(100)
+  role         Role     @default(USER)
+  isActive     Boolean  @default(true) @map("is_active")
+  consentAt    DateTime @map("consent_at") @db.Timestamptz
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  requestedTickets Ticket[]       @relation("TicketRequester")
+  assignedTickets  Ticket[]       @relation("TicketAssignee")
+  comments         Comment[]
+  statusChanges    StatusChange[]
+  auditLogs        AuditLog[]
+
+  @@map("users")
+}
+
+model Category {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     String  @unique @db.VarChar(100)
+  isActive Boolean @default(true) @map("is_active")
+
+  tickets Ticket[]
+
+  @@map("categories")
+}
+
+model Ticket {
+  id          String    @id @default(uuid()) @db.Uuid
+  title       String    @db.VarChar(150)
+  description String    @db.Text
+  priority    Priority  @default(MEDIUM)
+  status      Status    @default(NEW)
+  categoryId  String    @map("category_id") @db.Uuid
+  requesterId String    @map("requester_id") @db.Uuid
+  assigneeId  String?   @map("assignee_id") @db.Uuid
+  // created_at + 4 h, 24 h ou 72 h selon la priorité (RM2)
+  dueAt       DateTime  @map("due_at") @db.Timestamptz
+  resolvedAt  DateTime? @map("resolved_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  requester User     @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  assignee  User?    @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  comments      Comment[]
+  statusChanges StatusChange[]
+
+  @@index([status, priority])
+  @@map("tickets")
+}
+
+model Comment {
+  id         String   @id @default(uuid()) @db.Uuid
+  ticketId   String   @map("ticket_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  content    String   @db.Text
+  isInternal Boolean  @default(false) @map("is_internal")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@map("comments")
+}
+
+model StatusChange {
+  id         String   @id @default(uuid()) @db.Uuid
+  ticketId   String   @map("ticket_id") @db.Uuid
+  fromStatus Status   @map("from_status")
+  toStatus   Status   @map("to_status")
+  changedBy  String   @map("changed_by") @db.Uuid
+  changedAt  DateTime @default(now()) @map("changed_at") @db.Timestamptz
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@map("ticket_status_history")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(50)
+  entity    String?  @db.VarChar(50)
+  entityId  String?  @map("entity_id") @db.Uuid
+  details   Json     @db.JsonB
+  ip        String?  @db.Inet
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
