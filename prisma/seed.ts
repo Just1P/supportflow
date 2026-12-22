@@ -9,6 +9,7 @@ import {
   Role,
   Status,
 } from "../src/generated/prisma/client";
+import { computeDueAt } from "../src/services/ticket-rules";
 
 const password = process.env.SEED_PASSWORD;
 if (!password) {
@@ -22,13 +23,7 @@ const prisma = new PrismaClient({
 // Coût bcrypt : la connexion devra utiliser le même.
 const BCRYPT_COST = 12;
 
-// Délai de traitement selon la priorité (RM2, docs/regles-metier.md).
-const DELAY_HOURS: Record<Priority, number> = { HIGH: 4, MEDIUM: 24, LOW: 72 };
-
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
-
-const dueAt = (createdAt: Date, priority: Priority) =>
-  new Date(createdAt.getTime() + DELAY_HOURS[priority] * 3_600_000);
 
 const main = async () => {
   // Ordre imposé par les clés étrangères : les tables qui référencent d'abord.
@@ -280,7 +275,7 @@ const main = async () => {
         requesterId: ticket.requester.id,
         assigneeId: ticket.assignee?.id,
         createdAt,
-        dueAt: dueAt(createdAt, ticket.priority),
+        dueAt: computeDueAt(createdAt, ticket.priority),
         resolvedAt:
           ticket.resolvedHoursAgo === undefined
             ? null
