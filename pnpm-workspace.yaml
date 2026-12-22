@@ -7,6 +7,8 @@ trustPolicy: no-downgrade
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Dépendance de tsx : son binaire arrive déjà par le paquet de la plateforme, le script est inutile.
+  esbuild: false
   # Téléchargent les moteurs de Prisma (migrations). Versions 7.9.1 publiées avec provenance (2026-12-21).
   "@prisma/engines@7.9.1": true
   prisma@7.9.1: true
