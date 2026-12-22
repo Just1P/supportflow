@@ -31,7 +31,7 @@ pnpm env use --global 24.24.0
    pnpm install
    ```
 
-2. Créer le fichier `.env` à partir de l'exemple, puis remplacer `change-me` par un mot de passe (dans `POSTGRES_PASSWORD` et dans `DATABASE_URL`) :
+2. Créer le fichier `.env` à partir de l'exemple, puis remplacer chaque `change-me` : le même mot de passe dans `POSTGRES_PASSWORD` et `DATABASE_URL`, et celui des comptes de démonstration dans `SEED_PASSWORD` :
 
    ```bash
    cp .env.example .env
@@ -44,10 +44,32 @@ pnpm env use --global 24.24.0
    docker compose exec db psql -U supportflow -d supportflow
    ```
 
-4. Lancer l'application sur http://localhost:3000 :
+4. Créer les tables, puis les remplir avec les données de démonstration (relançable : vide les tables avant) :
+
+   ```bash
+   pnpm exec prisma migrate dev
+   pnpm exec prisma db seed
+   ```
+
+5. Lancer l'application sur http://localhost:3000 :
 
    ```bash
    pnpm dev
    ```
 
 Arrêter la base : `docker compose down` (les données restent dans le volume `db-data`).
+
+## Comptes de démonstration
+
+Créés par `prisma/seed.ts`, tous avec le mot de passe défini dans `SEED_PASSWORD` (fichier `.env`) :
+
+| E-mail             | Rôle           |
+| ------------------ | -------------- |
+| admin@example.test | Administrateur |
+| tech1@example.test | Technicien     |
+| tech2@example.test | Technicien     |
+| user1@example.test | Demandeur      |
+| user2@example.test | Demandeur      |
+| user3@example.test | Demandeur      |
+
+Le seed crée aussi 4 catégories et 15 tickets (tous les statuts, les 3 priorités, 3 en retard).
