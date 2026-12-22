@@ -31,7 +31,11 @@ pnpm env use --global 24.24.0
    pnpm install
    ```
 
-2. Créer le fichier `.env` à partir de l'exemple, puis remplacer chaque `change-me` : le même mot de passe dans `POSTGRES_PASSWORD` et `DATABASE_URL`, et celui des comptes de démonstration dans `SEED_PASSWORD` :
+2. Créer le fichier `.env` à partir de l'exemple, puis remplacer les valeurs `change-me` :
+
+   - `change-me` : le mot de passe du propriétaire, dans `POSTGRES_PASSWORD` et `DIRECT_URL` ;
+   - `change-me-too` : celui du rôle applicatif, dans `APP_DB_PASSWORD` et `DATABASE_URL` ;
+   - `SEED_PASSWORD` : celui des comptes de démonstration.
 
    ```bash
    cp .env.example .env
@@ -44,14 +48,21 @@ pnpm env use --global 24.24.0
    docker compose exec db psql -U supportflow -d supportflow
    ```
 
-4. Créer les tables, puis les remplir avec les données de démonstration (relançable : vide les tables avant) :
+4. Créer les tables avec le propriétaire (`DIRECT_URL`), puis le rôle applicatif à droits limités (`database/roles.sql`) :
 
    ```bash
    pnpm exec prisma migrate dev
+   set -a && source .env && set +a
+   docker compose exec -T db psql -U supportflow -d supportflow -v app_password="$APP_DB_PASSWORD" < database/roles.sql
+   ```
+
+5. Remplir la base avec les données de démonstration, avec le rôle applicatif (relançable : vide les tables avant) :
+
+   ```bash
    pnpm exec prisma db seed
    ```
 
-5. Lancer l'application sur http://localhost:3000 :
+6. Lancer l'application sur http://localhost:3000 :
 
    ```bash
    pnpm dev
