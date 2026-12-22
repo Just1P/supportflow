@@ -1,6 +1,5 @@
 // Schéma de la base SupportFlow, traduit de docs/schema.dbml.
-// Ajoutés à la main dans la migration (Prisma ne sait pas les écrire) :
-// index GIN sur audit_logs.details et contraintes CHECK.
+// Contraintes CHECK ajoutées à la main dans la migration : Prisma ne sait pas les écrire.
 
 generator client {
   provider = "prisma-client"
@@ -132,5 +131,6 @@ model AuditLog {
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([details], type: Gin)
   @@map("audit_logs")
 }
