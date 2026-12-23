@@ -21,6 +21,12 @@ describe("computeDueAt (RM2)", () => {
     );
   });
 
+  it("passe au mois et à l'année suivants quand le délai les dépasse", () => {
+    expect(computeDueAt(new Date("2026-12-30T10:00:00Z"), "LOW")).toEqual(
+      new Date("2027-01-02T10:00:00Z"),
+    );
+  });
+
   it("ne modifie pas la date de création", () => {
     computeDueAt(createdAt, "HIGH");
     expect(createdAt).toEqual(new Date("2026-12-22T10:00:00Z"));
