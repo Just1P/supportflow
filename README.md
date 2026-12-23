@@ -1,5 +1,7 @@
 # SupportFlow — application de gestion de tickets de support
 
+[![CI](https://github.com/Just1P/supportflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Just1P/supportflow/actions/workflows/ci.yml)
+
 ## Prérequis
 
 Versions utilisées pour développer le projet (relevées le 21 décembre 2026) :
